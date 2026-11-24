@@ -44,7 +44,7 @@ You need a cluster (kind works), Helm, and Argo Rollouts installed.
 
 ```
 kubectl create namespace argo-rollouts
-kubectl apply -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+kubectl apply --server-side -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
 helm install demo charts/demo-service -n demo --create-namespace
 kubectl argo rollouts get rollout demo -n demo --watch
 ```
