@@ -7,8 +7,8 @@ REL=demo
 CHART=charts/demo-service
 
 status() { kubectl argo rollouts status "$REL" -n "$NS" --timeout "${1:-240s}"; }
-stable_image() { kubectl get rollout "$REL" -n "$NS" -o jsonpath='{.status.stableRS}' >/dev/null; \
-  kubectl get pods -n "$NS" -l app.kubernetes.io/name="$REL" -o jsonpath='{range .items[*]}{.spec.containers[0].image}{"\n"}{end}' | sort | uniq -c; }
+# Prints how many pods run each image, so the steps below can grep for the tag they expect.
+stable_image() { kubectl get pods -n "$NS" -l app.kubernetes.io/name="$REL" -o jsonpath='{range .items[*]}{.spec.containers[0].image}{"\n"}{end}' | sort | uniq -c; }
 
 echo "== 1. first install (blue)"
 helm upgrade --install "$REL" "$CHART" -n "$NS" --create-namespace --set replicaCount=3

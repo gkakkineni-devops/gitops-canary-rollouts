@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-11
 
+- Nov 27: `scripts/e2e.sh` no longer runs a leftover `kubectl get rollout` inside `stable_image`; the function only counts pod images now.
 - Nov 24: The README install command now uses `kubectl apply --server-side`, same as CI.
 - Nov 18: README got an "If something doesn't work" section.
 - Nov 13: README got a "What I'd do next" section.
