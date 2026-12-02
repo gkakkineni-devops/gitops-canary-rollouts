@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the change landed on main.
 
+## 2026-12
+
+- Dec 2: The curl helper image used by the canary check and the e2e probe moved from 8.10.1 to 8.23.0.
+
 ## 2026-11
 
 - Nov 27: `scripts/e2e.sh` no longer runs a leftover `kubectl get rollout` inside `stable_image`; the function only counts pod images now.

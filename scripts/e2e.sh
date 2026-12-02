@@ -29,7 +29,7 @@ fi
 kubectl argo rollouts get rollout "$REL" -n "$NS" || true
 
 echo "== 4. users should still be served by the last good version"
-kubectl run probe -n "$NS" --rm -i --restart=Never --image=curlimages/curl:8.10.1 -- \
+kubectl run probe -n "$NS" --rm -i --restart=Never --image=curlimages/curl:8.23.0 -- \
   curl -sf -o /dev/null -w 'stable service answered with %{http_code}\n' "http://$REL-stable.$NS.svc/"
 stable_image | tee /tmp/images2.txt
 grep -q 'rollouts-demo:yellow' /tmp/images2.txt
