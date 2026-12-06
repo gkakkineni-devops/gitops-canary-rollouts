@@ -26,7 +26,7 @@ jobs:
 
       - uses: azure/setup-helm@v5
         with:
-          version: v3.16.2
+          version: v3.22.1
 
       - name: helm lint
         run: helm lint charts/demo-service --strict
@@ -63,7 +63,7 @@ jobs:
 
       - uses: azure/setup-helm@v5
         with:
-          version: v3.16.2
+          version: v3.22.1
 
       - uses: helm/kind-action@v1
         with:
