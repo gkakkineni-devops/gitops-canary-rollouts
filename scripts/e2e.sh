@@ -34,4 +34,32 @@ kubectl run probe -n "$NS" --rm -i --restart=Never --image=curlimages/curl:8.23.
 stable_image | tee /tmp/images2.txt
 grep -q 'rollouts-demo:yellow' /tmp/images2.txt
 
+echo "== 5. pods that start fine but fail the check (green) should be rolled back"
+# The path only exists for the check, so the pods pass their readiness probe and the check gets a 404.
+stable_before=$(kubectl get rollout "$REL" -n "$NS" -o jsonpath='{.status.stableRS}')
+kubectl delete analysisrun -n "$NS" --all
+helm upgrade "$REL" "$CHART" -n "$NS" --set replicaCount=3 --set image.tag=green --set analysis.path=/no-such-page
+failed=""
+for _ in $(seq 1 60); do
+  if kubectl get analysisrun -n "$NS" -o jsonpath='{range .items[*]}{.status.phase}{"\n"}{end}' | grep -qx Failed; then
+    failed=yes
+    break
+  fi
+  sleep 3
+done
+kubectl get analysisrun -n "$NS"
+if [ -z "$failed" ]; then
+  echo "expected the check to fail, but no AnalysisRun failed" >&2
+  exit 1
+fi
+if status 120s; then
+  echo "expected the release to be aborted, but it went healthy" >&2
+  exit 1
+fi
+stable_after=$(kubectl get rollout "$REL" -n "$NS" -o jsonpath='{.status.stableRS}')
+if [ "$stable_after" != "$stable_before" ]; then
+  echo "the stable version changed from $stable_before to $stable_after" >&2
+  exit 1
+fi
+
 echo "all checks passed"

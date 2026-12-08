@@ -64,7 +64,8 @@ CI does two things on every push.
 - installs the chart,
 - ships a good release and checks it finishes healthy on the new version,
 - ships a release with an image tag that doesn't exist and checks the rollout fails,
-- checks the stable service still answers with a 200 and the pods are still on the last good version.
+- checks the stable service still answers with a 200 and the pods are still on the last good version,
+- ships a release whose pods start fine but whose check gets a 404, and checks that the AnalysisRun fails and the stable version doesn't change.
 
 ## Limits
 
