@@ -35,6 +35,7 @@ jobs:
         run: |
           helm template demo charts/demo-service > rendered.yaml
           helm template demo charts/demo-service --set analysis.enabled=false > /dev/null
+          helm template demo charts/demo-service --set analysis.prometheus.enabled=true > rendered-prometheus.yaml
 
       - name: Install kubeconform
         run: |
@@ -46,7 +47,7 @@ jobs:
           ./kubeconform -strict -summary \
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            rendered.yaml argocd/application.yaml
+            rendered.yaml rendered-prometheus.yaml argocd/application.yaml
 
       - name: Scan the manifests with Trivy
         run: |

@@ -65,13 +65,24 @@ CI does two things on every push.
 - ships a good release and checks it finishes healthy on the new version,
 - ships a release with an image tag that doesn't exist and checks the rollout fails,
 - checks the stable service still answers with a 200 and the pods are still on the last good version,
-- ships a release whose pods start fine but whose check gets a 404, and checks that the AnalysisRun fails and the stable version doesn't change.
+- ships a release whose pods start fine but whose check gets a 404, and checks that the AnalysisRun fails and the stable version doesn't change,
+- turns on the Prometheus check and runs one release that should pass it and one that should be rolled back.
 
 ## Limits
 
 - Traffic is split by replica count, not by a traffic router, so 20% is approximate. A real setup would use an ingress or service mesh for exact weights.
-- The check job only tests that the canary answers with a 200. A real service should check error rate and latency from metrics.
+- By default the check only tests that the canary answers with a 200. There is an optional Prometheus check for error rate and p95 latency (below), but the demo app exports no metrics, so CI tests it with fixed numbers and the default queries have never run against real data.
 - I haven't pointed this at a cloud cluster. CI runs it on kind.
+
+## Checking real numbers (optional)
+
+```bash
+helm upgrade --install demo charts/demo-service -n demo \
+  --set analysis.prometheus.enabled=true \
+  --set analysis.prometheus.address=http://prometheus.monitoring.svc:9090
+```
+
+This adds two checks next to the 200 check: the canary's share of 5xx answers (at most 5%) and its p95 latency (at most 0.5s). The queries are in `values.yaml`. They expect `http_requests_total` and `http_request_duration_seconds` with a `service` label, so change them to match your app. An empty result fails the release, so a canary with no traffic is rolled back. Lengthen the pauses too, because the check ends when the steps do.
 
 ## If something doesn't work
 
@@ -83,7 +94,7 @@ CI does two things on every push.
 
 ## What I'd do next
 
-- Make the check read real numbers. A small AnalysisTemplate that asks Prometheus for the canary's error rate and latency would be a better gate than "did it answer with a 200", and it could sit behind a values flag so the simple check stays the default.
+- Give the demo a service that exports metrics, so CI can run the real error rate and latency queries instead of fixed numbers.
 - Put an ingress or a service mesh in front so the weights are exact instead of following replica counts.
 - Run the Argo CD Application against a cluster in CI too, so the sync path gets tested and not only the Helm release.
 

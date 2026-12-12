@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-12
 
+- Dec 12: Optional Prometheus check for the canary's error rate and p95 latency (`analysis.prometheus.enabled`, off by default). CI runs it on kind with fixed query values.
 - Dec 8: The e2e test now also ships a release that fails the canary check, and checks it gets rolled back. Before this only a bad image tag was tested.
 - Dec 6: CI now uses Helm v3.22.1 (was v3.16.2). Still on Helm 3.
 - Dec 3: CI now validates the manifests with kubeconform v0.8.0 (was v0.6.7).

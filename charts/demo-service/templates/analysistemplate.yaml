@@ -33,4 +33,29 @@ spec:
                           [ "$code" = "200" ] || exit 1
                           i=$((i+1))
                         done
+    {{- with .Values.analysis.prometheus }}
+    {{- if .enabled }}
+    - name: error-rate
+      initialDelay: {{ .initialDelay }}
+      interval: 10s
+      count: 3
+      failureLimit: 1
+      # An empty answer or NaN (no traffic) counts as a failure, not a pass.
+      successCondition: len(result) > 0 && result[0] <= {{ .maxErrorRate }}
+      provider:
+        prometheus:
+          address: {{ .address }}
+          query: {{ .errorRateQuery | quote }}
+    - name: p95-latency
+      initialDelay: {{ .initialDelay }}
+      interval: 10s
+      count: 3
+      failureLimit: 1
+      successCondition: len(result) > 0 && result[0] <= {{ .maxP95Seconds }}
+      provider:
+        prometheus:
+          address: {{ .address }}
+          query: {{ .latencyQuery | quote }}
+    {{- end }}
+    {{- end }}
 {{- end }}

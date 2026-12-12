@@ -33,3 +33,18 @@ analysis:
   path: /
   requests: 10
   image: curlimages/curl:8.23.0
+  # Optional second gate: read the canary's error rate and latency from Prometheus. Off by default.
+  # The demo image exports no metrics, so point the queries at your own app before turning this on.
+  # The check stops when the steps finish, so give the pauses above enough time for real traffic.
+  prometheus:
+    enabled: false
+    address: http://prometheus.monitoring.svc:9090
+    initialDelay: 30s
+    maxErrorRate: 0.05
+    errorRateQuery: >-
+      (sum(rate(http_requests_total{service="{{args.canary-service}}",code=~"5.."}[1m])) or vector(0))
+      / sum(rate(http_requests_total{service="{{args.canary-service}}"}[1m]))
+    maxP95Seconds: 0.5
+    latencyQuery: >-
+      histogram_quantile(0.95, sum by (le)
+      (rate(http_request_duration_seconds_bucket{service="{{args.canary-service}}"}[1m])))
